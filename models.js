@@ -6,20 +6,76 @@
 const mongoose = require("mongoose");
 mongoose.connect("")
 //schemas: -
-const credentialSchema = mongoose.Schema({
-    username: String,
-    password: String
-})
+const credentialSchema = new mongoose.Schema({
+    username: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    password: {
+        type: String,
+        required: true
+    }
+});
 
-const organizationSchema = mongoose.Schema({
-    name: String,
+const organizationSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true
+    },
     description: String,
-    organizationID: mongoose.Types.ObjectId, //IDs are stored in arrays of object format
-    members: [mongoose.Types.ObjectId]
-})
+    admin: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Credential",
+        required: true
+    },
+    membersList: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Credential"
+    }]
+});
 
-//models: -
-const credentialModel = mongoose.model('Credential', credentialSchema);
-const organizationModel = mongoose.model('Orgnaization', organizationSchemaSchema);
+const technologySchema = new mongoose.Schema({
+    organization_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Organization",
+        required: true
+    },
+    technology: {
+        type: String,
+        required: true
+    }
+});
 
-module.exports = {credentialModel, organizationModel}
+const statusSchema = new mongoose.Schema({
+    organization_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Organization",
+        required: true
+    },
+    technology_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Technology"
+    },
+    product: {
+        type: String,
+        required: true
+    },
+    status: {
+        type: String,
+        enum: ["pending", "in-progress", "delivered"],
+        default: "pending"
+    }
+});
+
+const credentialModel = mongoose.model("Credential", credentialSchema);
+const organizationModel = mongoose.model("Organization", organizationSchema);
+const technologyModel = mongoose.model("Technology", technologySchema);
+const statusModel = mongoose.model("Status", statusSchema);
+
+module.exports = {
+    credentialModel,
+    organizationModel,
+    technologyModel,
+    statusModel
+};
