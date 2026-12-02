@@ -1,19 +1,30 @@
+
 const jwt = require("jsonwebtoken");
-function authMiddleware(req, res, next){
-    //here, we will decode the token
-    const token = req.headers.token;
-    try{
-        const response = jwt.verify(token, "secret12436t2849");
-        req.id = response.id //id of the user currently signed in
-        req.username = response.username
+
+const JWT_SECRET = process.env.JWT_SECRET || "secret12436t2849";
+
+function authMiddleware(req, res, next) {
+    const token = req.headers.authorization;
+
+    if (!token) {
+        return res.status(401).json({
+            msg: "Token missing"
+        });
     }
-    catch{
-        return res.json({
-            msg: "token used has malware"
-        })
+
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+
+        req.id = decoded.id;
+        req.username = decoded.username;
+
+        next();
     }
-    next();
+    catch (err) {
+        return res.status(403).json({
+            msg: "Invalid or expired token"
+        });
+    }
 }
-module.exports = {
-    authMiddleware: authMiddleware
-}
+
+module.exports = { authMiddleware, JWT_SECRET };
